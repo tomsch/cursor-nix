@@ -40,11 +40,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cursor";
-  version = "3.32.10";
+  version = "3.32.23";
 
   src = fetchurl {
-    url = "https://downloads.cursor.com/production/0d3b96e46ce65af82ed74bc6f14883b33e1a0597/linux/x64/deb/amd64/deb/cursor_3.32.10_amd64.deb";
-    hash = "sha256-YdYh/8vbAH76Q9+AddL/cKd/t0r1hdvCu4+BWPbM7k4=";
+    url = "https://downloads.cursor.com/production/faf07e4c9993ca8fd5007abad183e22c469ff967/linux/x64/deb/amd64/deb/cursor_3.32.23_amd64.deb";
+    hash = "sha256-/AOt4djRCL/t2yWARe7ikcV+EQo0Y2by2d4Z36vbvsI=";
   };
 
   nativeBuildInputs = [
