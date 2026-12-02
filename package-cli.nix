@@ -9,11 +9,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "cursor-cli";
-  version = "2026.12.01-2cce722";
+  version = "2026.12.02-5c6ebdc";
 
   src = fetchurl {
     url = "https://downloads.cursor.com/lab/${finalAttrs.version}/linux/x64/agent-cli-package.tar.gz";
-    hash = "sha256-xOtYgGshr/wOhPUlAfNCnFrMPH2TBygueSTxaXU5bLY=";
+    hash = "sha256-HIYncdnKjppBxoN/cvRC2CmjiDuXQyEAtGFepEle4KA=";
   };
 
   nativeBuildInputs = [
