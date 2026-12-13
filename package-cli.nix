@@ -48,8 +48,8 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   meta = {
-    description = "Cursor Agent CLI - AI coding agent (terminal)";
-    homepage = "https://docs.cursor.com/cli";
+    description = "Cursor Agent CLI for Grok Build (agent and cursor-agent)";
+    homepage = "https://grok.com/product/build";
     license = lib.licenses.unfree;
     platforms = [ "x86_64-linux" ];
     mainProgram = "cursor-agent";

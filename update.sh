@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update script for cursor GUI and cursor-cli packages
+# Update Grok Build desktop and the Cursor Agent CLI
 # Usage: ./update.sh
 
 set -euo pipefail
@@ -25,14 +25,14 @@ prefetch_sri() {
 }
 
 update_gui() {
-    echo "=== Checking cursor GUI ==="
+    echo "=== Checking Grok Build desktop ==="
 
     local download_endpoint="https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/stable"
     local download_url
     download_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$download_endpoint")
 
     if [[ ! "$download_url" =~ /production/[a-f0-9]{40}/.*/cursor_([0-9]+([.][0-9]+)+)_amd64[.]deb$ ]]; then
-        echo "Unexpected Cursor download URL: $download_url" >&2
+        echo "Unexpected Grok Build download URL: $download_url" >&2
         exit 1
     fi
 
@@ -61,7 +61,7 @@ update_gui() {
 }
 
 update_cli() {
-    echo "=== Checking cursor-cli ==="
+    echo "=== Checking Cursor Agent CLI ==="
 
     local latest_version
     latest_version=$(curl -fsSL https://cursor.com/install \

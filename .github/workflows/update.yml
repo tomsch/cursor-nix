@@ -19,7 +19,7 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
 
-      - name: Check for GUI updates
+      - name: Check for Grok Build desktop updates
         id: gui
         run: |
           # Resolve latest Linux x64 .deb through Cursor's updater endpoint.
@@ -28,7 +28,7 @@ jobs:
           DEB_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$DOWNLOAD_ENDPOINT")
 
           if [[ ! "$DEB_URL" =~ /production/[a-f0-9]{40}/.*/cursor_([0-9]+([.][0-9]+)+)_amd64[.]deb$ ]]; then
-            echo "Unexpected Cursor download URL: $DEB_URL" >&2
+            echo "Unexpected Grok Build download URL: $DEB_URL" >&2
             exit 1
           fi
 
@@ -46,7 +46,7 @@ jobs:
             echo "needs_update=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check for CLI updates
+      - name: Check for Cursor Agent CLI updates
         id: cli
         run: |
           VERSION=$(curl -fsSL https://cursor.com/install \
@@ -72,7 +72,7 @@ jobs:
             echo "needs_update=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Update GUI package
+      - name: Update Grok Build desktop
         if: steps.gui.outputs.needs_update == 'true'
         run: |
           VERSION="${{ steps.gui.outputs.latest }}"
@@ -94,7 +94,7 @@ jobs:
 
           git diff package.nix
 
-      - name: Update CLI package
+      - name: Update Cursor Agent CLI
         if: steps.cli.outputs.needs_update == 'true'
         run: |
           VERSION="${{ steps.cli.outputs.latest }}"
@@ -118,8 +118,7 @@ jobs:
       - name: Test build
         if: steps.gui.outputs.needs_update == 'true' || steps.cli.outputs.needs_update == 'true'
         run: |
-          nix build .#cursor --accept-flake-config --impure
-          nix build .#cursor-cli --accept-flake-config --impure
+          nix flake check --accept-flake-config
 
       - name: Commit and push
         if: steps.gui.outputs.needs_update == 'true' || steps.cli.outputs.needs_update == 'true'
@@ -129,15 +128,15 @@ jobs:
 
           MSG=""
           if [ "${{ steps.gui.outputs.needs_update }}" = "true" ]; then
-            MSG="Update cursor to ${{ steps.gui.outputs.latest }}"
+            MSG="Update Grok Build to ${{ steps.gui.outputs.latest }}"
             git add package.nix
           fi
           if [ "${{ steps.cli.outputs.needs_update }}" = "true" ]; then
             git add package-cli.nix
             if [ -n "$MSG" ]; then
-              MSG="$MSG, cursor-cli to ${{ steps.cli.outputs.latest }}"
+              MSG="$MSG, Cursor Agent CLI to ${{ steps.cli.outputs.latest }}"
             else
-              MSG="Update cursor-cli to ${{ steps.cli.outputs.latest }}"
+              MSG="Update Cursor Agent CLI to ${{ steps.cli.outputs.latest }}"
             fi
           fi
 
@@ -149,11 +148,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Updated cursor from ${{ steps.gui.outputs.current }} to ${{ steps.gui.outputs.latest }}"
+          NOTES="Updated Grok Build from ${{ steps.gui.outputs.current }} to ${{ steps.gui.outputs.latest }}"
           if [ "${{ steps.cli.outputs.needs_update }}" = "true" ]; then
-            NOTES="$NOTES"$'\n\n'"Updated cursor-cli from ${{ steps.cli.outputs.current }} to ${{ steps.cli.outputs.latest }}"
+            NOTES="$NOTES"$'\n\n'"Updated Cursor Agent CLI from ${{ steps.cli.outputs.current }} to ${{ steps.cli.outputs.latest }}"
           fi
 
           gh release create "v${{ steps.gui.outputs.latest }}" \
-            --title "cursor ${{ steps.gui.outputs.latest }}" \
+            --title "Grok Build ${{ steps.gui.outputs.latest }}" \
             --notes "$NOTES"

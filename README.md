@@ -1,23 +1,28 @@
-# Cursor for NixOS
+# Grok Build for NixOS
 
-Unofficial Nix packages for [Cursor](https://cursor.com) - the AI-first code editor and Cursor Agent CLI.
+Unofficial Nix packages for the [Grok Build desktop editor](https://grok.com/product/build) (formerly Cursor) and the Cursor Agent CLI on x86_64 Linux.
 
-## Installation
+| Flake package | Commands | Purpose |
+| --- | --- | --- |
+| `grok-build` (default, also `cursor`) | `grok-build`, `cursor` | Open the desktop editor |
+| `grok-build-cli` (also `cursor-cli`) | `cursor-agent`, `agent` | Run the Cursor Agent CLI |
 
-### Flake Input (NixOS/Home Manager)
+Existing flake references and overlays can keep using `cursor` and `cursor-cli`. The Nix package names used in unfree allowlists, the `cursor://` URL scheme and the editor's configuration paths stay the same. The separate [Grok Build terminal UI](https://docs.grok.com/build/overview) provides its own `grok` command.
+
+## Install on NixOS
 
 ```nix
 {
-  inputs.cursor.url = "github:tomsch/cursor-nix";
+  inputs.grokBuild.url = "github:tomsch/cursor-nix";
 
-  outputs = { self, nixpkgs, cursor, ... }: {
-    # NixOS
+  outputs = { self, nixpkgs, grokBuild, ... }: {
     nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
       modules = [{
         nixpkgs.config.allowUnfree = true;
         environment.systemPackages = [
-          cursor.packages.x86_64-linux.default
-          cursor.packages.x86_64-linux.cursor-cli
+          grokBuild.packages.x86_64-linux.grok-build
+          grokBuild.packages.x86_64-linux.grok-build-cli
         ];
       }];
     };
@@ -25,68 +30,36 @@ Unofficial Nix packages for [Cursor](https://cursor.com) - the AI-first code edi
 }
 ```
 
-### Direct Run (no install)
+## Run directly
 
 ```bash
-# GUI editor
-nix run github:tomsch/cursor-nix --impure
-
-# CLI agent
-nix run github:tomsch/cursor-nix#cursor-cli --impure
+nix run github:tomsch/cursor-nix#grok-build
+nix run github:tomsch/cursor-nix#grok-build-cli
 ```
 
-### Imperative Install
+## Install in a Nix profile
 
 ```bash
-# GUI editor
-nix profile install github:tomsch/cursor-nix --impure
-
-# CLI agent
-nix profile install github:tomsch/cursor-nix#cursor-cli --impure
+nix profile add github:tomsch/cursor-nix#grok-build
+nix profile add github:tomsch/cursor-nix#grok-build-cli
 ```
 
-## Cursor CLI
+## Editor discovery and Wayland
 
-The `cursor-cli` package installs Cursor's terminal agent as both `cursor-agent` and `agent`:
+Both `grok-build --version` and `cursor --version` use the bundled editor CLI. Tools such as T3 Code can detect the editor without opening a window. The short form `-v` works too.
 
-```bash
-cursor-agent --version
-agent --version
-```
+The desktop launcher enables Wayland support when `NIXOS_OZONE_WL=1` and `WAYLAND_DISPLAY` are set.
 
-## Features
+## Update and test
 
-- **AI-powered coding** with Claude, GPT-4, and Cursor's own model
-- **Composer** - frontier model built for low-latency agentic coding
-- **AI Code Review** - find and fix bugs directly in the editor
-- **Instant Grep** - lightning fast codebase search
-- Native Wayland support with automatic detection
-- VS Code extension compatibility
-
-## Wayland Support
-
-The package automatically enables Wayland support when `NIXOS_OZONE_WL=1` is set:
-
-```bash
-export NIXOS_OZONE_WL=1
-```
-
-This is typically set by NixOS desktop modules automatically.
-
-## Update Packages
-
-Maintainers can update both GUI and CLI packages:
-
-```bash
-./update.sh
-```
+Run `./update.sh` to refresh both package versions. Run `nix flake check` to build both packages. The desktop build checks both version flags under both command names without a display server.
 
 ## License
 
-The Nix packaging is MIT. Cursor itself is proprietary software.
+The Nix packaging is MIT licensed. Grok Build is proprietary software.
 
 ## Links
 
-- [Cursor](https://cursor.com)
-- [Cursor Changelog](https://cursor.com/changelog)
-- [Cursor Features](https://cursor.com/features)
+- [Grok Build](https://grok.com/product/build)
+- [Release notes](https://grok.com/product/build/changelog)
+- [Cursor is now Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)
